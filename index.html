@@ -8005,32 +8005,106 @@ dialog::backdrop { background: rgba(18, 38, 63, .38); }
 .jh-specialty-page .jh-chronic-queue { margin: 0 0 12px; padding: 12px; }
 .jh-specialty-page .jh-chronic-heading { margin: 0 0 8px; align-items: center; }
 .jh-specialty-page .jh-chronic-heading h2 { margin: 0; font-size: 18px; }
-.jh-specialty-page .jh-action-filters { margin-top: 8px; }
+.jh-specialty-page .jh-specialty-queue { padding: 18px 20px 8px; }
+.jh-specialty-queue .jh-chronic-heading { margin-bottom: 14px; gap: 6px 12px; }
+.jh-specialty-queue .jh-chronic-heading h2 { font-size: 20px; line-height: 1.4; }
+.jh-specialty-queue .jh-chronic-heading time { font-variant-numeric: tabular-nums; }
 .jh-specialty-metrics {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 6px;
+  padding: 4px;
+  border: 1px solid #dfe7f0;
+  border-radius: 8px;
+  background: #f7f9fc;
 }
 .jh-specialty-metrics .jh-specialty-filter {
+  position: relative;
   display: grid;
-  gap: 2px;
-  min-height: 56px;
+  align-content: center;
+  gap: 3px;
+  min-height: 54px;
   min-width: 0;
-  padding: 5px 9px;
-  text-align: left;
-  border: 1px solid var(--filter-line, #adc3e0);
-  border-left-width: 4px;
-  border-radius: 6px;
-  background: var(--filter-bg, #edf4ff);
-  color: var(--filter-ink, #194c8b);
-  font-weight: 700;
+  padding: 6px 13px;
+  text-align: start;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #253e59;
+  font: inherit;
 }
-.jh-specialty-metrics .is-urgent { --filter-line:#cf5870; --filter-bg:#ffe9ee; --filter-ink:#8e2034; }
-.jh-specialty-metrics .is-warning { --filter-line:#c48a50; --filter-bg:#fff0df; --filter-ink:#813b0b; }
-.jh-specialty-metrics .is-complete { --filter-line:#78a58e; --filter-bg:#e7f3ec; --filter-ink:#205e42; }
-.jh-specialty-metrics button[aria-pressed="true"] { box-shadow: inset 0 0 0 1px currentColor; }
-.jh-specialty-filter span { font-size: 13px; }
+.jh-specialty-metrics .jh-specialty-filter + .jh-specialty-filter::before {
+  content: "";
+  position: absolute;
+  inset: 9px auto 9px 0;
+  width: 1px;
+  background: #dfe7f0;
+}
+.jh-specialty-metrics button:hover { background: #eef3f8; }
+.jh-specialty-metrics button[aria-pressed="true"] {
+  background: #e9f1fe;
+  color: #194c8b;
+  box-shadow: inset 0 -2px #2158be;
+}
+.jh-specialty-metrics b {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.jh-specialty-metrics b::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--filter-dot, #59789f);
+  flex: none;
+}
+.jh-specialty-metrics .is-urgent { --filter-dot: #b42332; }
+.jh-specialty-metrics .is-warning { --filter-dot: #aa590d; }
+.jh-specialty-metrics .is-complete { --filter-dot: #267259; }
+.jh-specialty-metrics button > span {
+  color: #465d76;
+  font-size: 13px;
+  line-height: 1.35;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.jh-specialty-filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 12px;
+  margin: 8px 0;
+}
+.jh-specialty-filter-bar .jh-action-filters { align-items: center; gap: 4px 8px; min-width: 0; }
+.jh-specialty-filter-label { color: #536980; font-size: 13px; }
+.jh-specialty-queue .jh-action-filters button[data-jh-chronic-filter] {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  min-height: 40px;
+  border: 1px solid #dfe7f0;
+  border-radius: 6px;
+  background: #fff;
+  color: #2d4866;
+  font-size: 14px;
+  font-weight: 550;
+  white-space: nowrap;
+}
+.jh-specialty-queue .jh-action-filters button[data-jh-chronic-filter]:hover { background: #f5f8fc; }
+.jh-specialty-queue .jh-action-filters button[data-jh-chronic-filter][aria-pressed="true"] {
+  border-color: #b2c8e9;
+  background: #e9f1fe;
+  color: #194c8b;
+  box-shadow: none;
+}
+.jh-specialty-queue .jh-action-filters button > span { color: #536980; font-size: 12px; }
 .jh-specialty-count { margin: 10px 0 6px; font-size: 14px; color: #40566e; }
+.jh-specialty-filter-bar .jh-specialty-count { margin: 4px 0; font-size: 13px; white-space: nowrap; }
 .jh-specialty-columns, .jh-specialty-page .jh-specialty-list > li:not(.jh-chronic-empty) {
   display: grid;
   grid-template-columns: minmax(100px, .9fr) minmax(160px, 1.65fr) minmax(115px, .85fr) minmax(130px, auto);
@@ -8049,6 +8123,28 @@ dialog::backdrop { background: rgba(18, 38, 63, .38); }
 }
 .jh-specialty-page .jh-specialty-list { margin-top: 0; }
 .jh-specialty-list li > div { min-width: 0; overflow-wrap: anywhere; }
+.jh-specialty-queue .jh-specialty-columns {
+  border-left: 0;
+  border-block: 1px solid #e5ebf2;
+  border-radius: 0;
+  background: #f8fafc;
+  font-size: 13px;
+  font-weight: 600;
+}
+.jh-specialty-queue .jh-specialty-list > li {
+  border-left: 0;
+  padding: 10px;
+}
+.jh-specialty-queue .jh-specialty-list > li:first-child { border-top: 0; }
+.jh-specialty-queue .jh-specialty-list > .jh-chronic-tone-urgent {
+  background: #fff8f8;
+  box-shadow: inset 3px 0 #b42332;
+}
+.jh-specialty-queue .jh-specialty-list > .jh-chronic-empty { padding-block: 24px; text-align: center; }
+.jh-specialty-queue .jh-specialty-list .jh-chronic-person strong { font-weight: 650; }
+.jh-specialty-queue .jh-specialty-list .jh-chronic-desc strong { font-weight: 600; }
+.jh-specialty-queue .jh-specialty-list small { font-size: 13px; }
+.jh-specialty-queue .jh-specialty-list .jh-chronic-state { padding: 2px 6px; border: 0; font-size: 13px; font-weight: 600; }
 .jh-specialty-page .jh-specialty-list .jh-wb-link {
   justify-self: start;
   min-height: 44px;
@@ -8056,6 +8152,7 @@ dialog::backdrop { background: rgba(18, 38, 63, .38); }
   text-align: start;
   white-space: nowrap;
 }
+.jh-specialty-queue .jh-specialty-list .jh-wb-link { font-size: 14px; }
 .jh-specialty-page .vascular-panel { margin: 0; }
 .jh-specialty-trend { max-width: 520px; margin-top: 8px; }
 .jh-specialty-trend .trend { display: flex; align-items: end; gap: 6px; height: 90px; border-bottom: 1px solid #dce5ef; }
@@ -8075,7 +8172,16 @@ dialog::backdrop { background: rgba(18, 38, 63, .38); }
 }
 @media (max-width: 420px) {
   .jh-specialty-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .jh-specialty-metrics .jh-specialty-filter:nth-child(3)::before { content: none; }
   .jh-specialty-page .jh-chronic-queue { padding: 9px; }
+  .jh-specialty-filter-label { display: none; }
+  .jh-specialty-filter-bar .jh-action-filters { column-gap: 5px; }
+  .jh-specialty-queue .jh-action-filters button[data-jh-chronic-filter] {
+    min-height: 44px;
+    padding-inline: 6px;
+    gap: 4px;
+    font-size: 13px;
+  }
   .jh-specialty-page .jh-chronic-heading time { font-size: 12px; }
 }
 @media (max-width: 360px) {
@@ -9486,17 +9592,19 @@ function renderSpecialtyQueue(slot, pageId, state, openTask, refresh) {
     const matched = rows.filter(row => specialtyMatch(row, id));
     const count = id === 'week-review' ? matched.filter(row => !row.done) : matched;
     return `<button type="button" class="jh-specialty-filter is-${tone}" data-jh-chronic-filter="${id}" aria-pressed="${state.group === id}">
-      ${label}<span>${chronicTaskCounts(count)}</span></button>`;
+      <b>${label}</b><span>${chronicTaskCounts(count)}</span></button>`;
   };
-  slot.innerHTML = `<section class="jh-chronic-queue" aria-labelledby="jh-specialty-queue-title">
+  slot.innerHTML = `<section class="jh-chronic-queue jh-specialty-queue" aria-labelledby="jh-specialty-queue-title">
     <header class="jh-chronic-heading"><h2 id="jh-specialty-queue-title">${state.group === 'completed' ? '已处理任务' : '待办任务'}</h2>
       <time datetime="${chronicDemoDate}">演示日期 ${chronicDemoDate}</time></header>
     <div class="jh-specialty-metrics" role="group" aria-label="按任务状态筛选">${specialtyStatusFilters.map(groupButton).join('')}</div>
-    <div class="jh-action-filters" role="group" aria-label="按事项筛选">${definition.groups.map(groupButton).join('')}</div>
+    <div class="jh-specialty-filter-bar">
+      <div class="jh-action-filters" role="group" aria-label="按事项筛选"><span class="jh-specialty-filter-label" aria-hidden="true">事项</span>${definition.groups.map(groupButton).join('')}</div>
+      <p class="jh-specialty-count" role="status">显示 ${visible.length} 条</p>
+    </div>
     ${pageId === 'chronicWorkbench' ? `<div class="jh-week-note">
       <div><strong>本周服务提醒</strong><p>${chronicWeekLabel} · 已查看 ${week.filter(row => row.done).length}／${week.length} 人</p></div>
       <button type="button" class="jh-wb-link" data-jh-chronic-filter="week-review">查看本周提醒 ›</button></div>` : ''}
-    <p class="jh-specialty-count" role="status">当前 ${visible.length} 项</p>
     ${specialtyList(visible, ['患者', '事项与来源', '状态与时限', '操作'], row => specialtyRow({
       ...row, detail:row.patientId === row.id && typeof row.id === 'string' ? row.id : '',
       source:row.phase + ' · ' + row.source, due:row.done ? '' : row.due,
