@@ -152,12 +152,8 @@ body { font-family:"Instrument Sans","PingFang SC","Microsoft YaHei","Hiragino S
 .jh-patient-tabs button:focus-visible, .jh-patient-panel:focus-visible { outline: 2px solid #2158be; outline-offset: 2px; }
 .jh-patient-panel { display: grid; gap: 9px; min-width: 0; }
 .jh-patient-panel[hidden] { display: none; }
-.jh-during-actions { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 2fr); gap:12px; }
-.jh-during-actions > [data-jh-during-outpatient] { min-width:0; }
-.jh-during-actions .jh-opd-card { height:100%; box-sizing:border-box; }
-@media (max-width:767px) {
-  .jh-during-actions { grid-template-columns:minmax(0, 1fr); }
-}
+.jh-during-actions { min-width:0; }
+.jh-during-actions [data-jh-encounter-button] { white-space:nowrap; }
 .jh-patient-card, .jh-patient-priority, .jh-flow-panorama, .jh-patient-fold {
   min-width: 0;
   padding: 12px 15px;
@@ -310,6 +306,14 @@ body { font-family:"Instrument Sans","PingFang SC","Microsoft YaHei","Hiragino S
   font: inherit;
 }
 #jh-flow-form textarea { height: auto; resize: vertical; }
+.jh-encounter-save-options { display:grid; gap:8px; }
+#jh-flow-form :is(.jh-encounter-save-options label, .jh-opd-attest) { display:flex; align-items:flex-start; gap:8px; margin:0; }
+#jh-flow-form .jh-encounter-save-options label[hidden] { display:none; }
+#jh-flow-form :is(.jh-encounter-save-options, [data-jh-encounter-recording]) input[type="checkbox"] {
+  flex:none; width:18px; height:18px; min-height:0; margin:2px 0 0; padding:0;
+}
+#jh-flow-form [data-jh-encounter-recording] { min-width:0; background:#f7faff; }
+#jh-flow-form [data-jh-encounter-recording] .btn { white-space:nowrap; }
 .jh-flow-note {
   margin: 0;
   padding: 9px 11px;
@@ -2135,10 +2139,10 @@ function patientCards(){let q=$('#q')?.value||'',p=$('#pack')?.value||'all',a=$(
 </article>`).join('')||'<div class="empty">暂无符合条件的患者</div>';$$('[data-detail]').forEach(b=>b.onclick=()=>{current=users.find(u=>u.id==b.dataset.detail);page('detail')});$$('[data-alert]').forEach(b=>b.onclick=()=>{current=users.find(u=>u.id==b.dataset.alert);alertModal()});icon()}
 function hasHypertension(u){return u.tags.includes('高血压纳管')}
 function hasDiabetes(u){return u.tags.includes('糖尿病纳管')}
-function packageBenefits(u){let items=u.pack.includes('合并')?['演示患者07 1 次/年','人体成分分析 2 次/年','血糖监测 12 次/年','颈部血管彩超 1 次/年','智能血压仪、无创智能血糖仪']:u.pack.includes('高血压')?['演示患者07 1 次/年','颈部血管彩超 1 次/年','智能血压仪']:u.pack.includes('糖尿病')?['演示患者07 1 次/年','人体成分分析 2 次/年','血糖监测 12 次/年','无创智能血糖仪']:['线上慢病管理计划','眼底照相赠项 1 次/年','缺血适应治疗（仪器试用期内）'];return items.map(x=>`<span class="tag">${x}</span>`).join('')}
+function packageBenefits(u){let items=u.pack.includes('合并')?['心电图 1 次/年','人体成分分析 2 次/年','血糖监测 12 次/年','颈部血管彩超 1 次/年','智能血压仪、无创智能血糖仪']:u.pack.includes('高血压')?['心电图 1 次/年','颈部血管彩超 1 次/年','智能血压仪']:u.pack.includes('糖尿病')?['心电图 1 次/年','人体成分分析 2 次/年','血糖监测 12 次/年','无创智能血糖仪']:['线上慢病管理计划','眼底照相赠项 1 次/年','缺血适应治疗（仪器试用期内）'];return items.map(x=>`<span class="tag">${x}</span>`).join('')}
 function metricCards(u){let cards=[];if(hasHypertension(u))cards.push(`<div class="metric"><small>血压 · 最近一次</small><b>142/90 <em>mmHg</em></b></div>`);if(hasDiabetes(u))cards.push(`<div class="metric"><small>血糖 · 最近一次（餐后）</small><b>11.2 <em>mmol/L</em></b></div>`);return cards.join('')||`<div class="metric"><small>最近健康测量</small><b>暂未纳管 <em>请先开通服务包</em></b></div>`}
 function diseaseTasks(u){let tasks=[];if(hasHypertension(u))tasks.push(`<div class="task"><span class="tag orange">2/4</span><div><b>高血压面对面随访</b><small>4 次/年 · 血压监测、病情评估、分类干预、用药与生活方式指导</small></div><button class="btn link">记录</button></div>`);if(hasDiabetes(u))tasks.push(`<div class="task"><span class="tag red">待完成</span><div><b>糖化血红蛋白检查</b><small>糖尿病纳管 · 管理年度末 1 次</small></div><button class="btn link">创建任务</button></div>`);return tasks.join('')}
-function checkTasks(u){let tasks=[];if(hasHypertension(u))tasks.push(`<div class="task"><div><b>高血压年度检查</b><small>颈动脉超声、演示患者07等</small></div><span class="tag orange">1/2 项</span></div>`);if(hasDiabetes(u))tasks.push(`<div class="task"><div><b>糖尿病专项检查</b><small>眼底、足部、神经病变</small></div><span class="tag orange">1/4 项</span></div>`);return tasks.join('')||`<div class="task"><div><b>慢病服务尚未纳管</b><small>开通服务包并确认纳管标签后生成对应检查项目</small></div></div>`}
+function checkTasks(u){let tasks=[];if(hasHypertension(u))tasks.push(`<div class="task"><div><b>高血压年度检查</b><small>颈动脉超声、心电图等</small></div><span class="tag orange">1/2 项</span></div>`);if(hasDiabetes(u))tasks.push(`<div class="task"><div><b>糖尿病专项检查</b><small>眼底、足部、神经病变</small></div><span class="tag orange">1/4 项</span></div>`);return tasks.join('')||`<div class="task"><div><b>慢病服务尚未纳管</b><small>开通服务包并确认纳管标签后生成对应检查项目</small></div></div>`}
 function detail(){let u=current;return `<section class="detail">
 <button class="btn link" id="back">← 返回患者管理</button>
 <section class="summary">
@@ -2164,7 +2168,7 @@ function detail(){let u=current;return `<section class="detail">
 </div>
 <div>
 <span>出生日期</span>
-<b>1958-05-18</b>
+<b>1958 年（演示）</b>
 </div>
 <div>
 <span>手机号</span>
@@ -2292,13 +2296,13 @@ ${checkTasks(u)}
 </section>
 </div>
 </section>`}
-function doctors(){return `<section><div class="panel filter"><label class="field">医生ID<input placeholder="Please enter 医生ID"></label><label class="field">手机号<input placeholder="Please enter 手机号"></label><label class="field">名称<input placeholder="Please enter 名称"></label><span></span><div class="bar-right"><button class="btn">重置</button><button class="btn primary">搜索</button></div></div><div class="bar"><button class="btn primary">创建医生</button></div>${table(['头像','手机号','医生姓名','医生介绍','协议名称','创建时间','操作'],['葛','曹','张'].map((a,i)=>`<tr><td><span class="person-avatar" style="display:inline-grid;width:40px;height:40px">${a}</span></td><td>15${i}****${i}215</td><td>${['演示医务人员11 · 社区团队一','演示医务人员07 · 社区团队二','演示医务人员06 · 社区团队三'][i]}</td><td>管辖范围：示例社区居民...</td><td>-</td><td>2026-08-27</td><td><button class="btn primary">编辑</button> <button class="btn" style="color:#f56c6c">删除</button></td></tr>`).join(''))}</section>`}
+function doctors(){return `<section><div class="panel filter"><label class="field">医生ID<input placeholder="Please enter 医生ID"></label><label class="field">手机号<input placeholder="Please enter 手机号"></label><label class="field">名称<input placeholder="Please enter 名称"></label><span></span><div class="bar-right"><button class="btn">重置</button><button class="btn primary">搜索</button></div></div><div class="bar"><button class="btn primary">创建医生</button></div>${table(['头像','手机号','医生姓名','医生介绍','协议名称','创建时间','操作'],['医','医','医'].map((a,i)=>`<tr><td><span class="person-avatar" style="display:inline-grid;width:40px;height:40px">${a}</span></td><td>000****${String(i + 9).padStart(4, "0")}</td><td>${['演示医务人员11 · 社区团队一','演示医务人员07 · 社区团队二','演示医务人员06 · 社区团队三'][i]}</td><td>管辖范围：示例社区居民...</td><td>-</td><td>2026-08-27</td><td><button class="btn primary">编辑</button> <button class="btn" style="color:#f56c6c">删除</button></td></tr>`).join(''))}</section>`}
 function reports(){return dataPage('患者姓名','Please enter 患者姓名',['报告名称','分配状态','发送状态','处理状态','患者姓名','创建时间','操作'],[['2026 年度体检报告','已分配','未发送','待医生审核','演示患者01','2026-08-26'],['居民健康评估报告','未分配','-','分析完成','演示患者02','2026-08-25']],'<button class="btn primary">⇧ 批量导入</button>')}
 function screening(){return dataPage('姓名','请输入姓名',['姓名','身份证号','学校','年级','班级','筛查时间','右裸眼视力','左裸眼视力','操作'],[['筛查样例01','000***0001','示例小学','五年级','2班','2026-08-21','5.0','5.0']],'<button class="btn primary">⇧ 批量导入</button><button class="btn">⇩ 下载模板</button><button class="btn success">⛓ 全量自动匹配</button><button class="btn">健康建议配置</button>')}
 function dataPage(label,placeholder,heads,items,buttons=''){return `<section><div class="panel filter"><label class="field">${label}<input placeholder="${placeholder}"></label><label class="field">状态<select><option>全部</option><option>成功</option><option>失败</option></select></label><label class="field">创建时间<input placeholder="请选择开始时间 - 请选择结束时间"></label><span></span><div class="bar-right"><button class="btn">重置</button><button class="btn primary">搜索</button></div></div><div class="bar"><div class="bar-left">${buttons}</div></div>${table(heads,items.map(row=>`<tr>${row.map(c=>`<td>${c}</td>`).join('')}<td><button class="btn link">查看</button></td></tr>`).join(''))}</section>`}
 function texts(){return `<section class="panel"><div class="cfg-list">${['用户协议','隐私协议','签约协议'].map(t=>`<article class="cfg-item"><header><span>${t}</span><span><button class="btn link">重置</button>　<button class="btn primary">保存</button></span></header><textarea placeholder="请输入${t}内容">${t}内容由管理员维护，患者端可在相应入口查看。</textarea></article>`).join('')}</div></section>`}
 function survey(){return dataPage('问卷名称','请输入问卷名称',['问卷名称','题目数量','适用人群','状态','创建时间','操作'],[['慢病自我管理评估','18','糖尿病/高血压','启用','2026-08-20'],['一般情况调查表','12','签约居民','启用','2026-08-18']],' <button class="btn primary">创建问卷</button>')}
-function contracts(){return `<section><div class="panel filter"><label class="field">关键词<input placeholder="姓名/手机号"></label><label class="field">年龄区间<select><option>全部</option><option>60岁以上</option></select></label><label class="field">病症标签<select><option>全部</option><option>高血压</option><option>糖尿病</option></select></label><label class="field">设备标签<select><option>全部</option></select></label><span></span><div class="bar-right"><button class="btn primary">筛选</button><button class="btn">重置</button></div></div><div class="bar"><div class="bar-left"><button class="btn success">批量导出</button><button class="btn warning">批量发送惠民信息</button></div></div>${table(['姓名','手机号','生日','标签','操作'],users.slice(0,4).map(u=>`<tr><td>${u.n}</td><td>${u.p}</td><td>1958-05-18</td><td>${u.tags.map(t=>`<span class="tag">${t}</span>`).join('')||'-'}</td><td><button class="btn primary">保存</button></td></tr>`).join(''))}</section>`}
+function contracts(){return `<section><div class="panel filter"><label class="field">关键词<input placeholder="姓名/手机号"></label><label class="field">年龄区间<select><option>全部</option><option>60岁以上</option></select></label><label class="field">病症标签<select><option>全部</option><option>高血压</option><option>糖尿病</option></select></label><label class="field">设备标签<select><option>全部</option></select></label><span></span><div class="bar-right"><button class="btn primary">筛选</button><button class="btn">重置</button></div></div><div class="bar"><div class="bar-left"><button class="btn success">批量导出</button><button class="btn warning">批量发送惠民信息</button></div></div>${table(['姓名','手机号','生日','标签','操作'],users.slice(0,4).map(u=>`<tr><td>${u.n}</td><td>${u.p}</td><td>1958 年（演示）</td><td>${u.tags.map(t=>`<span class="tag">${t}</span>`).join('')||'-'}</td><td><button class="btn primary">保存</button></td></tr>`).join(''))}</section>`}
 function messages(){return `<section><div class="panel"><h3 style="margin-top:0">订阅消息群发</h3><div class="filter"><label class="field">消息标题<input placeholder="请输入消息标题"></label><label class="field">发送对象<select><option>全部签约居民</option><option>糖尿病纳管人群</option><option>高血压纳管人群</option></select></label><label class="field">发送渠道<select><option>微信订阅消息</option></select></label></div><label class="field" style="align-items:flex-start">消息内容<textarea placeholder="请输入要发送的通知内容"></textarea></label><div class="bar"><span style="color:#909399">发送记录将在此页面保留</span><button class="btn primary">发送预览</button></div></div>${table(['发送时间','标题','目标人群','发送数量','状态'],`<tr><td>2026-08-26 10:00</td><td>高温天气健康提醒</td><td>全部签约居民</td><td>326</td><td><span class="tag green">已发送</span></td></tr>`)}</section>`}
 function feedback(){return dataPage('用户ID','请输入用户ID',['ID','用户ID','用户名','内容','类型','创建时间','操作'],[['F001','100023','演示患者01','希望增加血糖历史趋势查看','功能建议','2026-08-25'],['F002','100038','演示患者02','设备连接失败','问题反馈','2026-08-24']],'<button class="btn">导出</button>')}
 function calendar(schedule=false){let days=['一','二','三','四','五','六','日'];return `<section><div class="panel"><div class="bar"><div><h2 style="margin:0">${schedule?'随访排期':'随访日历'}</h2><span style="color:#909399;font-size:13px">2026 年 8 月</span></div><div class="bar-right"><button class="btn" id="set-schedule">设置医生当日排期</button><button class="btn primary">回到今天</button></div></div><div class="calendar">${days.map(d=>`<div class="dayname">周${d}</div>`).join('')}${Array.from({length:35},(_,i)=>`<div class="day"><b>${i<3?'':i-2}</b>${[11,18,27].includes(i-2)?'<div class="event">演示患者01 · 慢病随访</div>':''}${[15,25].includes(i-2)?'<div class="event green">演示患者02 · 血压复测</div>':''}</div>`).join('')}</div></div></section>`}
@@ -2323,7 +2327,7 @@ users.find(u=>u.id===6).checks=[];
 users.forEach(u=>{
   if(!u.checks && u.pack){
     u.checks=hasHypertension(u)?[
-      {id:'ecg',name:'演示患者07',detail:'包内权益 · 1 次/年',state:'done',result:'2026-06-15 演示患者07报告'},
+      {id:'ecg',name:'心电图',detail:'包内权益 · 1 次/年',state:'done',result:'2026-06-15 心电图报告'},
       {id:'carotid',name:'颈部血管彩超',detail:'包内权益 · 1 次/年',state:'pending',result:''}
     ]:[];
     if(hasDiabetes(u)) u.checks.push({id:'hba1c',name:'糖化血红蛋白',detail:'病种管理检查 · 年度 1 次',state:'pending',result:''});
@@ -2365,7 +2369,7 @@ function enhancedConfirm(){
   else if(mode==='check-confirm'){let check=current.checks.find(c=>c.id===window.__checkId);check.state='done';check.result='已由医生确认 · '+new Date().toLocaleDateString('zh-CN');page('detail')}
   else if(mode==='service-record'){let guidance=$('#record-guidance').value.trim(),feedback=$('#record-feedback').value.trim();if(!guidance||!feedback){alert('请填写指导内容和患者反馈，才能计入服务包履约。');return}current.serviceRecords.unshift(`${window.__recordType}：${guidance}；患者反馈：${feedback}`);if(window.__recordType==='面诊')current.faceCount=Math.min(4,current.faceCount+1);else current.guidanceCount=Math.min(4,current.guidanceCount+1);page('detail')}
   else if(mode==='level'){page('detail')}
-  else if(mode==='package'){let u=users.find(x=>x.id==$('#sp').value);u.pack=selectedPack;u.tags=selectedPack.includes('合并')?['糖尿病纳管','高血压纳管']:selectedPack.includes('糖尿病')?['糖尿病纳管']:selectedPack.includes('高血压')?['高血压纳管']:[];if(!u.checks||!u.checks.length){u.checks=hasHypertension(u)?[{id:'ecg',name:'演示患者07',detail:'包内权益 · 1 次/年',state:'pending',result:''},{id:'carotid',name:'颈部血管彩超',detail:'包内权益 · 1 次/年',state:'pending',result:''}]:[];if(hasDiabetes(u))u.checks.push({id:'hba1c',name:'糖化血红蛋白',detail:'病种管理检查 · 年度 1 次',state:'pending',result:''})}if(u.id===current.id)page('detail')}
+  else if(mode==='package'){let u=users.find(x=>x.id==$('#sp').value);u.pack=selectedPack;u.tags=selectedPack.includes('合并')?['糖尿病纳管','高血压纳管']:selectedPack.includes('糖尿病')?['糖尿病纳管']:selectedPack.includes('高血压')?['高血压纳管']:[];if(!u.checks||!u.checks.length){u.checks=hasHypertension(u)?[{id:'ecg',name:'心电图',detail:'包内权益 · 1 次/年',state:'pending',result:''},{id:'carotid',name:'颈部血管彩超',detail:'包内权益 · 1 次/年',state:'pending',result:''}]:[];if(hasDiabetes(u))u.checks.push({id:'hba1c',name:'糖化血红蛋白',detail:'病种管理检查 · 年度 1 次',state:'pending',result:''})}if(u.id===current.id)page('detail')}
   else if(mode==='alert'){current.pending=false;page('detail')}
   close();
 }
@@ -2425,7 +2429,7 @@ function managementTasks(level){
 function buildChecks(user){
   const checks=[];
   if(hasHypertension(user)){
-    checks.push({id:'ecg',name:'演示患者07',detail:'包内权益 · 1 次/年',state:'pending',result:''});
+    checks.push({id:'ecg',name:'心电图',detail:'包内权益 · 1 次/年',state:'pending',result:''});
     checks.push({id:'carotid',name:'颈部血管彩超',detail:'包内权益 · 1 次/年',state:'pending',result:''});
   }
   if(hasDiabetes(user))checks.push({id:'hba1c',name:'糖化血红蛋白',detail:'病种管理检查 · 年度 1 次',state:'pending',result:''});
@@ -2849,6 +2853,320 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
 
 (() => {
   'use strict';
+
+  const language = 'zh-CN';
+  const transcriptLimit = 12000;
+  const example = [
+    '主诉：演示患者说过去两天睡眠不佳。',
+    '接诊内容：患者说昨晚醒来两次，今天无头痛。',
+    '医生补充：本次谈话未涉及用药调整。',
+    '随访计划：演示医生已与患者约定下次联系时核对睡眠记录。',
+  ].join('\n');
+  const followupPattern = /(?:^|[；;])\s*((?:医生确认的)?(?:下次随访安排|随访计划|随访安排|复诊安排)\s*[：:].*)/u;
+  const naturalFollowup = /^(?:(?:医生|医师|护士|接诊医生|我们)(?:已|已经)?(?:和患者|与患者)?(?:约定|安排|确认|说|告知|将|会).*?(?:随访|复诊|回访|复查|下次联系)|(?:下次随访|下次复诊|下次联系|下次回访)(?:先|时|定|约|于|在|将|由|是|请|要|需|继续|留意|核对|记录|看|查|确认|了解|联系|登记))/u;
+  const speechErrors = {
+    'not-allowed':'麦克风权限未获批准。可检查浏览器权限，或手动填写转写原文。',
+    'service-not-allowed':'浏览器未开放所选转写服务。可使用手动填写。',
+    'audio-capture':'未检测到可用的麦克风。可检查设备，或手动填写。',
+    'language-not-supported':'当前转写方式不支持所选中文语言。可手动填写。',
+    'no-speech':'没有识别到可用的语音。可重试或手动填写。',
+    'network':'在线转写服务连接失败。已识别的文字仍可核对和编辑。',
+    'aborted':'语音转写已停止。',
+  };
+
+  function summarize(input) {
+    const text = String(input || '').trim();
+    const parts = text.split(/(?:\r?\n)+|(?<=[。！？!?])(?=[^”’」』）)])/u).map(part => part.trim()).filter(Boolean);
+    const distinct = parts.filter((part, index) => !index || part !== parts[index - 1]);
+    const followup = distinct.flatMap(part => {
+      const labeled = part.match(followupPattern)?.[1];
+      if (labeled) return [labeled];
+      return !/[？?]$/u.test(part) && naturalFollowup.test(part) ? [part] : [];
+    });
+    const encounter = distinct.filter(part => !followup.includes(part));
+    return { summary:encounter.slice(0, 8).join('\n'), followup:followup.join('\n'), omitted:encounter.length > 8 };
+  }
+
+  function markup() {
+    return `<details class="jh-opd-review" data-jh-encounter-recording>
+      <summary>录音转写与自动生成草稿</summary>
+      <section class="jh-opd-inputs" style="margin-top:10px">
+        <p class="jh-opd-note">录音前请取得在场人员同意。本演示请使用虚构资料，摘要和随访安排由本地规则从原文提取。</p>
+        <div class="jh-opd-actions" style="justify-content:flex-start">
+          <button type="button" class="btn primary" data-jh-record="local">开始本机转写</button>
+          <button type="button" class="btn" data-jh-record="install" hidden>下载本机中文语言包</button>
+          <button type="button" class="btn" data-jh-record="stop" disabled>停止转写</button>
+          <button type="button" class="btn" data-jh-record="example">载入虚构示例</button>
+        </div>
+        <details class="jh-opd-version" data-jh-record-online>
+          <summary>使用在线转写</summary>
+          <p class="jh-opd-note">在线转写可能将声音发送给浏览器提供的服务。此页面不会保存音频。</p>
+          <label class="jh-opd-attest"><input type="checkbox" data-jh-record-consent>我同意本次使用浏览器在线转写服务</label>
+          <button type="button" class="btn" data-jh-record="online" disabled>开始在线转写</button>
+        </details>
+        <p class="jh-opd-feedback" role="status" data-jh-record-status></p>
+        <p class="jh-opd-note" data-jh-record-interim hidden></p>
+        <label>转写原文<textarea rows="5" maxlength="${transcriptLimit}" data-jh-record-text placeholder="可直接输入或粘贴接诊内容"></textarea></label>
+        <p class="jh-opd-note" data-jh-record-origin hidden></p>
+        <button type="button" class="btn" data-jh-record="generate">生成摘要和随访草稿</button>
+      </section>
+    </details>`;
+  }
+
+  function bind(root, { summary, followup, onGenerate }) {
+    const panel = root.matches('[data-jh-encounter-recording]') ? root : root.querySelector('[data-jh-encounter-recording]');
+    if (!panel) return null;
+    const dialog = panel.closest('dialog');
+    const speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+    const canSpeak = Boolean(window.isSecureContext && speech);
+    const canCheckLocal = canSpeak && typeof speech.available === 'function';
+    const transcript = panel.querySelector('[data-jh-record-text]');
+    const consent = panel.querySelector('[data-jh-record-consent]');
+    const line = panel.querySelector('[data-jh-record-status]');
+    const interim = panel.querySelector('[data-jh-record-interim]');
+    const origin = panel.querySelector('[data-jh-record-origin]');
+    const buttons = Object.fromEntries([...panel.querySelectorAll('[data-jh-record]')].map(button => [button.dataset.jhRecord, button]));
+    const listeners = new AbortController();
+    const { signal } = listeners;
+    let source = 'manual';
+    let availableToInstall = false;
+    let phase = 'idle';
+    let session = null;
+    let request = 0;
+    let disposed = false;
+    let checkedLocal = false;
+
+    const edited = new Set([summary, followup].filter(field => field.value.trim()));
+    const isActive = () => phase !== 'idle';
+    const status = (message, warning = false) => {
+      line.textContent = message;
+      line.classList.toggle('warning', warning);
+    };
+    const controls = () => {
+      const active = isActive();
+      buttons.local.disabled = !canCheckLocal || active || (checkedLocal && availableToInstall);
+      buttons.install.hidden = !availableToInstall;
+      buttons.install.disabled = active;
+      buttons.online.disabled = !canSpeak || active || !consent.checked;
+      buttons.stop.disabled = !active || phase === 'stopping' || phase === 'installing';
+      buttons.example.disabled = active || [transcript, summary, followup].some(field => field.value.trim());
+      buttons.generate.disabled = active || !transcript.value.trim();
+      consent.disabled = !canSpeak || active;
+      transcript.readOnly = active;
+      panel.dataset.phase = phase;
+      panel.dataset.source = source;
+      origin.hidden = source === 'manual';
+      origin.textContent = ({ example:'内容来源 · 虚构示例', 'on-device':'内容来源 · 本机转写',
+        online:'内容来源 · 在线转写', mixed:'内容来源 · 手填与转写或多种转写混合' })[source] || '';
+    };
+    const setPhase = next => { phase = next; controls(); };
+
+    function generateDraft(prefix = '') {
+      if (!transcript.value.trim()) return;
+      const draft = summarize(transcript.value);
+      if (!edited.has(summary)) summary.value = draft.summary;
+      if (!edited.has(followup)) followup.value = draft.followup;
+      const message = draft.omitted ? '摘要提取前 8 段，完整内容可在原文核对。' : '已提取草稿，请核对下方病情与下次安排。';
+      const followupNote = draft.followup ? '' : '原文中未提取到明确的随访安排，请医生补充。';
+      status(prefix + message + followupNote + (edited.size ? '手工编辑已保留。' : ''));
+      controls();
+      onGenerate?.();
+    }
+
+    function finish(message, warning = false, abort = false) {
+      const previous = session;
+      session = null;
+      request += 1;
+      if (previous) {
+        clearTimeout(previous.timer);
+        if (abort) {
+          try { previous.engine.abort(); } catch { /* The browser may already have stopped it. */ }
+        }
+      }
+      interim.hidden = true;
+      interim.textContent = '';
+      if (message) status(message, warning);
+      setPhase('idle');
+    }
+
+    function stop() {
+      if (phase === 'idle' || phase === 'stopping') return;
+      if (!session) {
+        finish('已取消本次转写。');
+        return;
+      }
+      if (phase === 'starting') {
+        finish('已取消本次转写。', false, true);
+        return;
+      }
+      setPhase('stopping');
+      status('正在结束转写并接收最后一段文字。');
+      const current = session;
+      try {
+        current.engine.stop();
+        if (session === current) current.timer = setTimeout(() => finish('转写已停止，可核对已识别文字。', false, true), 5000);
+      } catch {
+        finish('转写已停止，可核对已识别文字。', false, true);
+      }
+    }
+
+    async function start(mode) {
+      if (disposed || isActive() || !canSpeak || (mode === 'online' && !consent.checked)) return;
+      const currentRequest = ++request;
+      setPhase('checking');
+      if (mode === 'on-device') {
+        status('正在检查本机中文转写能力。');
+        let availability;
+        try {
+          if (!canCheckLocal) throw new Error('Browser on-device recognition unavailable');
+          availability = await speech.available({ langs:[language], processLocally:true });
+        } catch {
+          if (!disposed && request === currentRequest) finish('当前浏览器无法确认本机转写能力。可手动填写。', true);
+          return;
+        }
+        if (disposed || request !== currentRequest) return;
+        checkedLocal = true;
+        if (availability !== 'available') {
+          availableToInstall = ['downloadable', 'downloading'].includes(availability) && typeof speech.install === 'function';
+          finish(availableToInstall ? '需要下载中文语言包后才能使用本机转写。' : '此浏览器暂不支持本机中文转写。可手动填写。', !availableToInstall);
+          return;
+        }
+        availableToInstall = false;
+      } else {
+        consent.checked = false;
+      }
+
+      try {
+        const engine = new speech();
+        if (mode === 'on-device') {
+          if (!('processLocally' in engine)) {
+            finish('浏览器无法保证本机处理。可手动填写。', true);
+            return;
+          }
+          engine.processLocally = true;
+          if (engine.processLocally !== true) {
+            finish('浏览器无法保证本机处理。可手动填写。', true);
+            return;
+          }
+        }
+        engine.lang = language;
+        engine.continuous = true;
+        engine.interimResults = true;
+        const priorSource = source;
+        const current = { engine, base:transcript.value.trim(), parts:new Map(), timer:null };
+        session = current;
+        engine.onstart = () => {
+          if (session !== current) return;
+          clearTimeout(current.timer);
+          setPhase('recording');
+          status(mode === 'on-device' ? '正在听写 · 本机转写，可随时停止。' : '正在听写 · 在线转写，可随时停止。');
+        };
+        engine.onresult = event => {
+          if (session !== current) return;
+          const pending = [];
+          for (let index = event.resultIndex; index < event.results.length; index++) {
+            const result = event.results[index];
+            const phrase = result[0]?.transcript.trim();
+            if (!phrase) continue;
+            if (result.isFinal) current.parts.set(index, phrase);
+            else pending.push(phrase);
+          }
+          const recognized = [...current.parts.values()];
+          const combined = [current.base, ...recognized].filter(Boolean).join('\n');
+          if (combined.length > transcriptLimit) {
+            finish('已达转写字数上限，保留之前识别的文字。', true, true);
+            return;
+          }
+          if (recognized.length) {
+            source = !current.base || priorSource === mode ? mode : 'mixed';
+            transcript.value = combined;
+            controls();
+          }
+          interim.hidden = !pending.length;
+          interim.textContent = pending.length ? '正在识别 ' + pending.join(' ') : '';
+        };
+        engine.onerror = event => {
+          if (session !== current) return;
+          finish(speechErrors[event.error] || '转写未完成。可核对已识别的文字或手动填写。', true, true);
+        };
+        engine.onend = () => {
+          if (session !== current) return;
+          finish(current.parts.size ? '' : '转写已结束，没有识别到新内容。');
+          if (current.parts.size) generateDraft('转写已结束。');
+        };
+        setPhase('starting');
+        status('正在启动麦克风，请按浏览器提示确认权限。');
+        current.timer = setTimeout(() => finish('麦克风未能及时启动。可重试或手动填写。', true, true), 20000);
+        engine.start();
+      } catch {
+        finish('无法启动语音转写。可检查麦克风权限，或手动填写。', true, true);
+      }
+    }
+
+    async function install() {
+      if (!availableToInstall || isActive() || disposed) return;
+      const currentRequest = ++request;
+      setPhase('installing');
+      status('正在下载本机中文语言包。');
+      try {
+        const ready = await speech.install({ langs:[language] });
+        if (disposed || request !== currentRequest) return;
+        availableToInstall = !ready;
+        finish(ready ? '中文语言包已就绪，可以开始本机转写。' : '语言包未完成下载，可重试或手动填写。', !ready);
+      } catch {
+        if (!disposed && request === currentRequest) finish('下载未完成。可重试或手动填写。', true);
+      }
+    }
+
+    panel.addEventListener('click', event => {
+      const action = event.target.closest('[data-jh-record]')?.dataset.jhRecord;
+      if (action === 'local') void start('on-device');
+      if (action === 'online') void start('online');
+      if (action === 'install') void install();
+      if (action === 'stop') stop();
+      if (action === 'example' && !buttons.example.disabled) {
+        source = 'example';
+        transcript.value = example;
+        generateDraft('已载入虚构示例，未开启麦克风。');
+      }
+      if (action === 'generate' && !buttons.generate.disabled) generateDraft();
+    }, { signal });
+    root.addEventListener('input', event => {
+      if (event.target === consent) {
+        controls();
+        return;
+      }
+      if (![transcript, summary, followup].includes(event.target)) return;
+      if (event.target !== transcript) edited.add(event.target);
+      if (![transcript, summary, followup].some(field => field.value.trim())) source = 'manual';
+      controls();
+    }, { signal });
+    panel.addEventListener('toggle', () => {
+      if (!panel.open && phase !== 'installing') stop();
+    }, { signal });
+
+    function dispose() {
+      if (disposed) return;
+      disposed = true;
+      listeners.abort();
+      finish('', false, true);
+      transcript.value = '';
+    }
+
+    dialog?.addEventListener('close', dispose, { once:true, signal });
+    window.addEventListener('pagehide', dispose, { once:true, signal });
+    controls();
+    status(canCheckLocal ? '可先试本机转写，也可直接填写原文。' :
+      canSpeak ? '此浏览器暂不支持本机转写。可手动填写，或单独选择在线转写。' :
+        '此页面环境无法启动麦克风。可手动填写或载入虚构示例。');
+    return { dispose, isActive };
+  }
+
+  window.jhEncounterRecording = { markup, bind, summarize };
+})();
+
+(() => {
+  'use strict';
   const today = '2026-12-29';
   const ruleVersion = '双街规则 V1.0 · 2026-08-27';
   const workflowMode = 'jh-patient-workflow';
@@ -3186,7 +3504,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     const items = [];
     const add = (id, name, detail, kind, quota, department) => items.push({ id, name, detail, kind, quota, department });
     if (hasHypertension(user) || hasDiabetes(user)) {
-      add('ecg', '演示患者07', '包内权益 · 1 次/年', 'check', 1, '心血管内科');
+      add('ecg', '心电图', '包内权益 · 1 次/年', 'check', 1, '心血管内科');
       add('face', '面对面服务', '4 次/年 · 病情评估、用药及生活方式指导', 'visit', 4, hasDiabetes(user) ? '内分泌科' : '心血管内科');
       add('guidance', '用药指导服务', '4 次/年 · 留存指导内容、患者反馈和下次安排', 'visit', 4, '健康管理科');
     }
@@ -3383,8 +3701,8 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     }));
   }
 
-  function addEntry(user, type, date, source, status, text) {
-    stateOf(user).entries.unshift({ type, date, source, status, text });
+  function addEntry(user, type, date, source, status, text, serviceId) {
+    stateOf(user).entries.unshift({ type, date, source, status, text, ...(serviceId ? { serviceId } : {}) });
   }
 
   function button(action, label, style = '') {
@@ -3936,11 +4254,11 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
 
     const visitActions = document.createElement('div');
     visitActions.className = 'jh-during-actions';
-    encounter.textContent = '创建服务记录';
-    appendCard(visitActions, '本次接诊', [encounter]);
-    const outpatient = document.createElement('div');
-    outpatient.dataset.jhDuringOutpatient = '';
-    visitActions.append(outpatient);
+    visitActions.dataset.jhDuringOutpatient = '';
+    encounter.textContent = '记录本次接诊';
+    encounter.classList.add('primary');
+    encounter.dataset.jhEncounterButton = '';
+    visitActions.append(encounter);
     risk.before(visitActions);
     if (alertFollowups.some(item => item.status === 'pending')) {
       visitActions.insertAdjacentHTML('beforebegin', '<div class="jh-flow-buttons"><button class="btn link" type="button" data-jh-tab-link="post" data-jh-tab-anchor="#jh-alert-followups">查看诊后预警跟进</button></div>');
@@ -4086,7 +4404,15 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     statusLine.textContent = message;
   }
 
+  let encounterRecording;
+
+  function disposeEncounterRecording() {
+    encounterRecording?.dispose();
+    encounterRecording = null;
+  }
+
   function readForm(title, body, save, label = '保存记录') {
+    disposeEncounterRecording();
     modal(title, `<form id="jh-flow-form">${body}
       <p class="jh-flow-error" role="alert" hidden></p>
       ${save ? `<button type="submit" class="btn primary jh-flow-save">${label}</button>` : ''}
@@ -4212,6 +4538,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
 
   const closeModal = close;
   close = function () {
+    disposeEncounterRecording();
     document.getElementById('modal').classList.remove('jh-flow-modal-open');
     closeModal();
   };
@@ -4654,6 +4981,11 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
       { key:'other', label:'其他健康问题', options:serviceSymptomOptions.generic, other:true },
     ].filter(Boolean);
     const symptomDrafts = {};
+    let generatedDraft = false;
+    const recording = window.jhEncounterRecording;
+    const outpatient = window.jhOutpatientRecords;
+    const encounterText = (name, label, placeholder) => field(name, label,
+      `<textarea rows="3" maxlength="12000" placeholder="${placeholder}" required></textarea>`);
     const symptomPanel = symptomDiseases.length ? `<section class="jh-service-symptoms" data-jh-symptom-panel>
       <div class="jh-service-symptom-head"><b>按病种记录症状</b><small>可切换病种，已选内容会保留草稿。无症状与具体症状互斥。</small></div>
       <label class="jh-service-symptom-disease"><span>病种</span><select name="symptomDisease" data-jh-symptom-disease>
@@ -4663,14 +4995,17 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
       <div data-jh-symptom-options></div>
       <label class="jh-service-symptom-description"><span>症状描述</span><textarea name="symptomDescription" rows="2" maxlength="600" placeholder="补充症状持续时间、诱因或其他表现"></textarea></label>
     </section>` : '';
-    const form = readForm(`服务记录 · ${user.n}`,
+    const form = readForm(`${isFollowup ? '服务记录' : '记录本次接诊'} · ${user.n}`,
       note + (plan && !plan.completed && plan.date > today ? '<p class="jh-flow-note">计划尚未到期。本次接触可先记录，计划仍保留在服务日历。</p>' : '') +
       `<div class="jh-flow-form-grid">
         ${field('date', '服务日期', `<input type="date" value="${today}" max="${today}" required>`)}
         ${field('method', '服务方式', `<select>${methods.map(method =>
           `<option ${plan?.method === method ? 'selected' : ''}>${method}</option>`).join('')}</select>`)}
       </div>` + (item ? assignmentFields(user, item, 'completion') : '') +
-      symptomPanel + fieldText('situation', '病情与测量情况', '记录本次病情、测量情况及本次处理', true) +
+      (recording?.markup() || '') +
+      encounterText('situation', '病情与测量情况', '可直接记录，或核对从转写中提取的摘要') +
+      encounterText('feedback', '患者反馈及下次安排', '填写本次反馈和已明确的随访安排') +
+      symptomPanel +
       `<fieldset class="jh-service-assessment"><legend>综合评估</legend>
         <div class="jh-service-assessment-options">${assessmentOptions.map(value => `<label><input type="checkbox" name="assessmentItems" value="${value}" data-jh-assessment-option>${value}</label>`).join('')}</div>
         ${fieldText('assessment', '综合评估补充说明', '补充本次评估依据或需继续关注的情况')}
@@ -4720,13 +5055,18 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
         ${hasDiabetes(user) ? field('hypoglycemia', '低血糖反应', `<select><option value="">未选择</option>${['无', '偶尔', '频繁'].map(value => option(value, value)).join('')}</select>`) : ''}
       </div>${fieldText('adverseReactionNote', '不良反应说明', '选择有不良反应时填写具体表现和处理')}</details>` +
       `<details class="jh-service-fields"><summary>辅助检查</summary>${window.jhAttachments?.markup() || ''}</details>` +
-      fieldText('feedback', '患者反馈及下次安排', '填写复测、复查或服务安排', true) +
       `<fieldset class="jh-service-next"><legend>下次服务通知</legend><div class="jh-flow-form-grid">
         ${field('nextServiceDate', '下次服务日期', `<input type="date" min="${today}">`)}
         ${field('nextServiceTime', '下次服务时间', '<input type="time">')}
       </div><p class="jh-service-field-note">填写日期和时间后，保存记录会同步创建服务通知并加入慢病管理提醒。</p></fieldset>` +
-      `<small>${item && beforeCount < item.quota ? '保存后同步包内履约次数及执行人员绩效。' : item ? '本年度包内次数已完成，本次继续留存服务记录。' : '保存至服务记录。'}</small>`,
+      `<div class="jh-encounter-save-options">
+        ${outpatient ? `<label><input type="checkbox" name="archiveEncounter" ${isFollowup ? '' : 'checked'}>同时归档为门诊记录</label>` : ''}
+        <label data-jh-encounter-confirmation ${isFollowup ? 'hidden' : ''}><input type="checkbox" name="confirmedEncounter">医生已核对接诊内容与随访安排</label>
+      </div>
+      <small>${item && beforeCount < item.quota ? '保存后同步包内履约次数及执行人员绩效。' : item ? '本年度包内次数已完成，本次继续留存服务记录。' : '保存至服务记录。'}</small>`,
       values => {
+        if (encounterRecording?.isActive()) return '请先停止转写，核对草稿后再保存。';
+        if ((values.archiveEncounter || generatedDraft) && !values.confirmedEncounter) return '请勾选医生已核对接诊内容与随访安排。';
         const situation = values.situation.trim();
         const feedback = values.feedback.trim();
         if (!situation || !feedback) return '请填写病情及患者反馈与下次安排。';
@@ -4825,7 +5165,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
           followupAssessment.psychologicalAdjustment ? '心理调整 ' + followupAssessment.psychologicalAdjustment : '',
           followupAssessment.adherenceBehavior ? '遵医行为 ' + followupAssessment.adherenceBehavior : '',
         ].filter(Boolean).join('；');
-        const summary = [
+        const encounterSummary = [
           `${values.method} · ${situation}`,
           symptomSummary ? '症状 ' + symptomSummary : '',
           followupSummary,
@@ -4833,10 +5173,10 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
           bodyText, ...measurements.map(([key, row]) => measurementName(key, row) + ' ' + word(key, row)),
           medicationSummary ? '用药与指导 ' + medicationSummary : '',
           lifestyleText ? '生活方式 ' + lifestyleText : '',
-          '下次安排 ' + feedback,
         ].filter(Boolean).join('；');
+        const summary = encounterSummary + '；下次安排 ' + feedback;
         const record = {
-          id:'service-' + user.id + '-' + (state.structuredServices.length + 1),
+          id:'service-' + user.id + '-' + (globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random()),
           date, time, method:values.method, situation, assessment:values.assessment.trim(), assessmentItems,
           symptoms, symptomDescription:values.symptomDescription?.trim() || '',
           measurements:measurements.map(([key, row]) => ({ key, ...row })), body, lifestyle, followupAssessment,
@@ -4845,6 +5185,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
           nextService:schedulesNext ? { date:values.nextServiceDate, time:values.nextServiceTime,
             method:values.method, frequency:'按医生计划', note:feedback, notice:'已发送通知', completed:false } : null,
         };
+        const archived = values.archiveEncounter ? outpatient.archiveService(user, record, encounterSummary) : null;
         state.structuredServices.unshift(record);
         if (medicationSummary) {
           state.medication = medicationSummary;
@@ -4876,9 +5217,28 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
           addEntry(user, '服务通知', date, '医生记录', '已登记',
             `下次服务 ${record.nextService.date} ${record.nextService.time}，方式 ${record.nextService.method}。${feedback}`);
         }
-        addEntry(user, '服务记录', date, '医生记录', '已归档', summary);
-        updateDetail(user, action, taskId, '本次服务记录已保存。');
+        addEntry(user, '服务记录', date, '医生记录', '已归档', summary, record.id);
+        updateDetail(user, action, taskId, archived
+          ? (archived.persisted ? '服务记录已保存，门诊记录已归档。' : '服务记录已保存，门诊归档留在本次页面。')
+          : '本次服务记录已保存。');
       }, '保存服务记录');
+    const confirmation = form.elements.confirmedEncounter;
+    const archive = form.elements.archiveEncounter;
+    const refreshConfirmation = () => {
+      confirmation.checked = false;
+      confirmation.closest('label').hidden = !archive?.checked && !generatedDraft;
+    };
+    form.addEventListener('input', event => {
+      if (event.target !== confirmation) refreshConfirmation();
+    });
+    encounterRecording = recording?.bind(form, {
+      summary:form.elements.situation,
+      followup:form.elements.feedback,
+      onGenerate() {
+        generatedDraft = true;
+        refreshConfirmation();
+      },
+    });
     const attachmentEditor = window.jhAttachments?.bind(form);
     const refreshBmi = () => {
       const height = Number(form.elements.heightCm.value);
@@ -5371,10 +5731,6 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     }
   }
 
-  function createDraft() {
-    return { editingId:null, date:demoDate, content:'', supplement:'', fields:{}, organized:false };
-  }
-
   function extract(content, supplement) {
     const prefixes = [...aliasMap.keys()].sort((a, b) => b.length - a.length).join('|');
     const heading = new RegExp('(?:^|[\\n；;。])\\s*(' + prefixes + ')\\s*[：:]', 'g');
@@ -5459,12 +5815,21 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
         return '<li><div><strong>' + escape(latest.date) + ' 门诊记录</strong><small>已归档 · 第 ' + latest.number + ' 版</small></div>' +
           '<button type="button" class="btn link" data-opd-card="view" data-record-id="' + escape(record.id) + '">查看记录</button></li>';
       }).join('');
-    container.innerHTML = '<div class="jh-opd-card-head"><div><h3>AI 门诊记录</h3><p>接诊内容可整理成结构化记录，医生核对后归档。</p></div>' +
-      '<button type="button" class="btn primary" data-opd-card="new">' + (draft ? '继续编辑草稿' : '新建门诊记录') + '</button></div>' +
-      (rows ? '<ul class="jh-opd-list">' + rows + '</ul>' : '<p class="jh-opd-empty">暂无已归档的门诊记录。</p>');
+    const encounterButton = container.querySelector('[data-jh-encounter-button]');
+    container.innerHTML = '<div class="jh-opd-card-head"><div><h3>本次接诊</h3><p>可手动记录，也可从录音提取摘要和随访草稿。</p></div></div>' +
+      (draft ? '<button type="button" class="btn link" data-opd-card="draft">继续编辑历史草稿</button>' : '') +
+      (rows ? '<ul class="jh-opd-list" aria-label="已归档门诊记录">' + rows + '</ul>' : '');
+    if (encounterButton) container.querySelector('.jh-opd-card-head').append(encounterButton);
   }
 
   function open(patient, requestedId) {
+    const state = read(patient.id);
+    const existing = state.archived.find(item => item.id === requestedId);
+    const draftToRestore = requestedId === 'draft' ? state.draft : null;
+    if (!existing && !draftToRestore) {
+      if (requestedId) return;
+      return window.jhPatientFlow.open(patient.id, 'encounter', { tab:'during', countsTowardPackage:false });
+    }
     const container = document.querySelector('.jh-opd-card');
     const dialog = document.createElement('dialog');
     dialog.className = 'jh-opd-dialog';
@@ -5480,7 +5845,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     const refresh = () => { if (container?.isConnected) renderCard(container, patient); };
     function edit(nextDraft) {
       draft = nextDraft;
-      title.textContent = (draft.editingId ? '修订门诊记录' : 'AI 门诊记录') + ' · ' + patient.n;
+      title.textContent = (draft.editingId ? '修订门诊记录' : '历史门诊草稿') + ' · ' + patient.n;
       body.innerHTML = formTemplate(draft, Boolean(draft.editingId));
     }
 
@@ -5589,7 +5954,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
         confirmedAt:new Date().toLocaleString('zh-CN', { hour12:false }),
       };
       const record = previous
-        ? { id:previous.id, versions:[...previous.versions, version] }
+        ? { ...previous, versions:[...previous.versions, version] }
         : { id:(globalThis.crypto?.randomUUID?.() || Date.now() + '-' + Math.random()), versions:[version] };
       const archived = [record, ...current.archived.filter(item => item.id !== record.id)];
       const saved = write(patient.id, { draft:null, archived });
@@ -5599,10 +5964,8 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     dialog.addEventListener('cancel', event => { event.preventDefault(); confirmClose(); });
     dialog.addEventListener('close', () => dialog.remove(), { once:true });
 
-    const state = read(patient.id);
-    const existing = state.archived.find(item => item.id === requestedId);
     if (existing) view(existing);
-    else edit(state.draft || createDraft());
+    else edit(draftToRestore);
     document.body.append(dialog);
     dialog.showModal();
   }
@@ -5611,24 +5974,43 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     if (!panel || panel.querySelector('.jh-opd-card')) return;
     const card = document.createElement('section');
     card.className = 'jh-patient-card jh-opd-card';
-    card.setAttribute('aria-label', 'AI 门诊记录');
+    card.setAttribute('aria-label', '本次接诊');
+    const encounterButton = panel.querySelector('[data-jh-encounter-button]');
+    if (encounterButton) card.append(encounterButton);
     panel.prepend(card);
     renderCard(card, patient);
     card.addEventListener('click', event => {
       const button = event.target.closest('[data-opd-card]');
-      if (button) open(patient, button.dataset.recordId);
+      if (button) open(patient, button.dataset.recordId || 'draft');
     });
+  }
+
+  function archiveService(patient, service, encounterSummary) {
+    const state = read(patient.id);
+    const existing = state.archived.find(record => record.serviceId === service.id);
+    if (existing) return { persisted:!memory.has(patient.id) };
+    const next = service.nextService;
+    const fields = {
+      other:encounterSummary,
+      plan:[service.feedback, next && `下次服务 ${next.date} ${next.time} · ${next.method}`].filter(Boolean).join('\n'),
+    };
+    const version = {
+      date:service.date, content:service.situation, supplement:'', fields, organized:true, lastOrganized:fields,
+      number:1, confirmedAt:new Date().toLocaleString('zh-CN', { hour12:false }),
+    };
+    const item = { id:service.id, serviceId:service.id, versions:[version] };
+    return { persisted:write(patient.id, { ...state, archived:[item, ...state.archived] }) };
   }
 
   function reportEntries(patientId) {
     return read(patientId).archived.map(record => {
       const version = record.versions.at(-1);
       const text = labels.filter(([key]) => version.fields[key]).map(([key, label]) => label + '：' + version.fields[key]).join('；');
-      return { type:'门诊接诊记录', date:version.date, source:'医生确认的门诊记录', status:'已归档', text };
+      return { type:'门诊接诊记录', date:version.date, source:'医生确认的门诊记录', status:'已归档', text, serviceId:record.serviceId };
     });
   }
 
-  window.jhOutpatientRecords = { mount, open, reportEntries };
+  window.jhOutpatientRecords = { mount, open, archiveService, reportEntries };
 })();
 
 (() => {
@@ -5865,7 +6247,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
     { key: 'thyroid', label: '甲状腺', pattern: /甲状腺/ },
     { key: 'neck', label: '颈动脉', pattern: /颈动脉/ },
     { key: 'lung', label: '肺部', pattern: /胸部\s*CT|肺部|肺结节|[左右双]肺/ },
-    { key: 'heart', label: '心脏', pattern: /演示患者07|心脏|心脏彩超|心脏超声|冠状动脉|冠脉/ },
+    { key: 'heart', label: '心脏', pattern: /心电图|心脏|心脏彩超|心脏超声|冠状动脉|冠脉/ },
     { key: 'breast', label: '乳腺', pattern: /乳腺/ },
     { key: 'abdomen', label: '腹部脏器', pattern: /腹部|肝脏|肝胆|胆囊|胰腺|脾脏|肾脏|[双左右]肾|泌尿系/ },
     { key: 'other', label: '检验与未标部位', pattern: null },
@@ -5906,7 +6288,7 @@ document.querySelector('#confirm').onclick=()=>enhancedConfirm();
   function reportsByArea(records) {
     const grouped = Object.fromEntries(areas.map(({ key }) => [key, []]));
     for (const entry of records) {
-      if (!/体检筛查|血液检验|超声|CT|影像|磁共振|核磁|检查|造影|彩超|演示患者07|颈动脉|乳腺钼靶|外院/.test(entry.type) ||
+      if (!/体检筛查|血液检验|超声|CT|影像|磁共振|核磁|检查|造影|彩超|心电图|颈动脉|乳腺钼靶|外院/.test(entry.type) ||
         /安排|计划|门诊接诊|患者上传资料/.test(entry.type)) continue;
       const matches = areas.filter(({ pattern }) => pattern?.test(entry.type + ' ' + entry.text));
       for (const { key } of matches.length ? matches : [areas.at(-1)]) grouped[key].push(entry);
@@ -8048,8 +8430,11 @@ function generateQuarterDraft(patientId, entries) {
 }
 
 function quarterNewEntries(patientId, period) {
-  const entries = window.jhPatientFlow?.reportEntries?.(patientId) || [];
-  entries.push(...(window.jhOutpatientRecords?.reportEntries(patientId) || []));
+  const outpatient = window.jhOutpatientRecords?.reportEntries(patientId) || [];
+  const archivedServices = new Set(outpatient.map(entry => entry.serviceId).filter(Boolean));
+  const entries = (window.jhPatientFlow?.reportEntries?.(patientId) || [])
+    .filter(entry => !archivedServices.has(entry.serviceId));
+  entries.push(...outpatient);
   const vascular = window.jhVascularSummary?.(patientId);
   if (vascular) entries.push({
     type:'泛血管风险评估', date:'2026-12-29', source:'泛血管管理',
@@ -8211,9 +8596,9 @@ const vascularSamples = {
 
 const vascularPackages = {
   base: { name: '免费基础', prices: [40, 40], items: [['建档', '按基本公卫计划'], ['基本公卫随访', '按基本公卫计划'], ['健康体检', '按基本公卫计划'], ['监测', '按家庭医生计划'], ['健康指导', '按家庭医生计划'], ['转诊', '按家庭医生计划']] },
-  light: { name: '轻度管理', prices: [294, 320], items: [['血脂四项', 2], ['血糖', 2], ['肌酐', 1], ['尿酸', 1], ['颈动脉彩超', 1], ['静息演示患者07', 1], ['风险评估', '年度评估'], ['专项随访', '按医生计划']] },
-  medium: { name: '中度管理', prices: [549, 601], items: [['血脂四项', 4], ['血糖', 4], ['肌酐', 2], ['尿酸', 2], ['同型半胱氨酸', 1], ['颈动脉彩超', 1], ['静息演示患者07', 2], ['风险复评', '半年复评']] },
-  heavy: { name: '重度管理', prices: [727, 815], items: [['血脂四项', 4], ['血糖', 4], ['肌酐', 4], ['尿酸', 4], ['同型半胱氨酸', 2], ['颈动脉彩超', 1], ['静息演示患者07', 4], ['随访', '季度随访']] },
+  light: { name: '轻度管理', prices: [294, 320], items: [['血脂四项', 2], ['血糖', 2], ['肌酐', 1], ['尿酸', 1], ['颈动脉彩超', 1], ['静息心电图', 1], ['风险评估', '年度评估'], ['专项随访', '按医生计划']] },
+  medium: { name: '中度管理', prices: [549, 601], items: [['血脂四项', 4], ['血糖', 4], ['肌酐', 2], ['尿酸', 2], ['同型半胱氨酸', 1], ['颈动脉彩超', 1], ['静息心电图', 2], ['风险复评', '半年复评']] },
+  heavy: { name: '重度管理', prices: [727, 815], items: [['血脂四项', 4], ['血糖', 4], ['肌酐', 4], ['尿酸', 4], ['同型半胱氨酸', 2], ['颈动脉彩超', 1], ['静息心电图', 4], ['随访', '季度随访']] },
 };
 const vascularTraditional = { light: [2, 1], medium: [4, 2], heavy: [6, 4] };
 
@@ -8238,7 +8623,7 @@ function vascularAssignment(patientId, project) {
     let department = '健康管理科';
     if (['血脂四项', '血糖', '肌酐', '尿酸', '同型半胱氨酸'].includes(project)) department = '检验科';
     if (project === '颈动脉彩超') department = '超声科';
-    if (project === '静息演示患者07' || project.includes('风险')) department = '心血管内科';
+    if (project === '静息心电图' || project.includes('风险')) department = '心血管内科';
     if (['中医辨证调理', '耳穴疗法（单耳）'].includes(project)) department = '中医科';
     vascularAssignments.set(key, { department, staff:vascularTeams[department][0] });
   }
@@ -10381,7 +10766,7 @@ window.jhManagementAnalytics = managementAnalytics;
     '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;',
   })[character]);
   const catalog = [
-    { id:'ecg', name:'演示患者07', kind:'check', quota:1, department:'心血管内科' },
+    { id:'ecg', name:'心电图', kind:'check', quota:1, department:'心血管内科' },
     { id:'face', name:'面对面服务', kind:'visit', quota:4, department:'心血管内科' },
     { id:'guidance', name:'用药指导服务', kind:'visit', quota:4, department:'健康管理科' },
     { id:'carotid', name:'颈部血管彩超', kind:'check', quota:1, department:'超声科' },
